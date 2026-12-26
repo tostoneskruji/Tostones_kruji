@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5a623">
+<title>Tostones Kruji | Gestión</title>
+<style>
+:root{--gold:#f5a623;--dark:#29251f;--cream:#fff8eb;--green:#24734c;--red:#bd443b}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f3eb;color:var(--dark);font-family:Arial,sans-serif}
+header{background:var(--dark);color:white;padding:20px 16px;text-align:center}
+header h1{margin:0;color:var(--gold);font-size:27px}
+header p{margin:7px 0 0;font-size:13px}
+main{max-width:900px;margin:auto;padding:14px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:16px}
+nav button{border:0;border-radius:9px;padding:12px 5px;background:#e9dfce;color:var(--dark);font-weight:bold}
+nav button.active{background:var(--gold)}
+.panel{background:white;border-radius:13px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0000000c}
+h2{font-size:20px;margin:0 0 14px}
+h3{font-size:16px;margin:15px 0 9px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8d0c3;border-radius:8px;margin:5px 0 12px;font-size:15px;background:white}
+label{font-size:13px;font-weight:bold}
+button.primary{background:var(--gold);border:0;padding:12px 16px;border-radius:9px;font-weight:bold}
+button.secondary{background:#eee7dc;border:0;padding:10px;border-radius:8px}
+button.danger{background:#f9e5e3;color:var(--red);border:0;padding:9px;border-radius:8px}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:var(--cream);padding:13px;border-radius:10px}
+.metric strong{display:block;font-size:21px;margin-top:6px}
+.small{font-size:12px;color:#777}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 5px;border-bottom:1px solid #eee;text-align:left}
+th{color:#766b5d}
+.scroll{overflow-x:auto}
+.hidden{display:none!important}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+footer{text-align:center;padding:25px;color:#888;font-size:12px}
+@media(max-width:420px){nav button{font-size:11px}.grid{gap:7px}.metric strong{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🍌 TOSTONES KRUJI</h1>
+<p>¡Cruji, el rey del sabor! | Sistema de gestión</p>
+</header>
+<main>
+<nav id="nav">
+<button class="active" data-tab="inicio">Inicio</button>
+<button data-tab="facturar">Facturar</button>
+<button data-tab="stock">Stock</button>
+<button data-tab="lotes">Lotes</button>
+<button data-tab="clientes">Clientes</button>
+<button data-tab="facturas">Facturas</button>
+<button data-tab="escandallo">Escandallo</button>
+<button data-tab="gastos">Gastos</button>
+<button data-tab="ganancias">Ganancias</button>
+<button data-tab="config">Ajustes</button>
+<button data-tab="respaldo">Respaldo</button>
+<button data-tab="pedido">Link cliente</button>
+</nav>
+
+<section id="inicio" class="tab">
+<div class="panel">
+<h2>¡Bienvenido a Kruji! 🍌</h2>
+<p>Controla tus ventas, producción, inventario y ganancias desde tu teléfono.</p>
+<div class="grid">
+<div class="metric">Ventas acumuladas<strong id="homeSales">$0</strong></div>
+<div class="metric">Ganancia estimada<strong id="homeProfit">$0</strong></div>
+<div class="metric">Docenas vendidas<strong id="homeDozens">0</strong></div>
+<div class="metric">Clientes registrados<strong id="homeClients">0</strong></div>
+</div>
+</div>
+<div class="panel">
+<h3>Inventario disponible</h3>
+<div id="homeStock"></div>
+</div>
+<div class="panel">
+<h3>Últimas ventas</h3>
+<div id="homeInvoices"></div>
+</div>
+</section>
+
+<section id="facturar" class="tab hidden">
+<div class="panel">
+<h2>Nueva factura 🧾</h2>
+<label>Cliente</label>
+<select id="saleClient"></select>
+<label>Nombre del cliente (si es nuevo)</label>
+<input id="saleNewClient" placeholder="Nombre del cliente">
+<label>Teléfono</label>
+<input id="salePhone" placeholder="Teléfono del cliente">
+<label>Sabor</label>
+<select id="saleFlavor"></select>
+<label>Cantidad de docenas</label>
+<input id="saleQty" type="number" min="1" value="1">
+<label>Precio por docena ($)</label>
+<input id="salePrice" type="number" min="0" step=".01" value="5">
+<label><input id="deliveryOn" type="checkbox" style="width:auto"> Incluir delivery</label>
+<p class="small">Delivery: $1 hasta 6 docenas; $5 desde 7 docenas.</p>
+<div class="metric">
+Total estimado<strong id="saleTotal">$6.00</strong>
+</div>
+<button class="primary" id="saveSale">Registrar venta</button>
+<p class="small">El inventario se descontará automáticamente.</p>
+</div>
+</section>
+
+<section id="stock" class="tab hidden">
+<div class="panel">
+<h2>Inventario 📦</h2>
+<div id="stockTable"></div>
+</div>
+</section>
+
+<section id="lotes" class="tab hidden">
+<div class="panel">
+<h2>Registrar lote de producción</h2>
+<label>Sabor</label>
+<select id="lotFlavor"></select>
+<label>Docenas producidas</label>
+<input id="lotQty" type="number" min="1" value="1">
+<label>Costo total del lote ($)</label>
+<input id="lotCost" type="number" min="0" step=".01" value="0">
+<label>Fecha</label>
+<input id="lotDate" type="date">
+<button class="primary" id="saveLot">Guardar lote</button>
+</div>
+<div class="panel">
+<h3>Historial de lotes</h3>
+<div id="lotTable"></div>
+</div>
+</section>
+
+<section id="clientes" class="tab hidden">
+<div class="panel">
+<h2>Clientes 👥</h2>
+<label>Nombre</label>
+<input id="clientName" placeholder="Nombre del cliente">
+<label>Teléfono</label>
+<input id="clientPhone" placeholder="Teléfono">
+<label>Dirección</label>
+<input id="clientAddress" placeholder="Dirección">
+<button class="primary" id="saveClient">Guardar cliente</button>
+</div>
+<div class="panel"><h3>Directorio</h3><div id="clientTable"></div></div>
+</section>
+
+<section id="facturas" class="tab hidden">
+<div class="panel">
+<h2>Historial de facturas</h2>
+<div id="invoiceTable"></div>
+</div>
+</section>
+
+<section id="escandallo" class="tab hidden">
+<div class="panel">
+<h2>Escandallo y costos</h2>
+<p class="small">El costo promedio se calcula con los lotes registrados.</p>
+<div id="costTable"></div>
+</div>
+</section>
+
+<section id="gastos" class="tab hidden">
+<div class="panel">
+<h2>Registrar gasto 💰</h2>
+<label>Descripción</label>
+<input id="expenseDesc" placeholder="Ej. Aceite, plátanos, empaques">
+<label>Categoría</label>
+<select id="expenseCategory">
+<option>Materia prima</option>
+<option>Empaques</option>
+<option>Transporte</option>
+<option>Servicios</option>
+<option>Otros</option>
+</select>
+<label>Monto en dólares</label>
+<input id="expenseAmount" type="number" min="0" step=".01">
+<label>Fecha</label>
+<input id="expenseDate" type="date">
+<button class="primary" id="saveExpense">Guardar gasto</button>
+</div>
+<div class="panel"><h3>Historial de gastos</h3><div id="expenseTable"></div></div>
+</section>
+
+<section id="ganancias" class="tab hidden">
+<div class="panel">
+<h2>Resumen financiero 📊</h2>
+<div class="grid">
+<div class="metric">Ingresos<strong id="income">$0</strong></div>
+<div class="metric">Costo de producción<strong id="productionCost">$0</strong></div>
+<div class="metric">Otros gastos<strong id="otherExpenses">$0</strong></div>
+<div class="metric">Ganancia estimada<strong id="netProfit">$0</strong></div>
+</div>
+<h3>Conversión a bolívares</h3>
+<p id="bsProfit"></p>
+<p class="small">Estimación basada en los costos registrados y las ventas.</p>
+</div>
+</section>
+
+<section id="config" class="tab hidden">
+<div class="panel">
+<h2>Configuración ⚙️</h2>
+<label>Tasa BCV (Bs por dólar)</label>
+<input id="bcvRate" type="number" min="0" step=".01">
+<label>Precio por docena ($)</label>
+<input id="defaultPrice" type="number" min="0" step=".01">
+<label>Delivery activado</label>
+<label><input id="deliveryEnabled" type="checkbox" style="width:auto"> Sí, cobrar delivery según cantidad</label>
+<button class="primary" id="saveConfig">Guardar configuración</button>
+</div>
+</section>
+
+<section id="respaldo" class="tab hidden">
+<div class="panel">
+<h2>Copia de seguridad</h2>
+<p>Descarga una copia de tus datos o restaura una copia anterior.</p>
+<button class="primary" id="exportData">Descargar respaldo JSON</button>
+<h3>Restaurar datos</h3>
+<input id="importFile" type="file" accept=".json,application/json">
+<button class="secondary" id="importData">Importar respaldo</button>
+<p class="small">Guarda periódicamente tu respaldo en un lugar seguro.</p>
+</div>
+</section>
+
+<section id="pedido" class="tab hidden">
+<div class="panel">
+<h2>Pedido para clientes 📲</h2>
+<p>Prepara un mensaje para compartir por WhatsApp.</p>
+<label>Nombre</label>
+<input id="orderName" placeholder="Nombre del cliente">
+<label>Sabor</label>
+<select id="orderFlavor"></select>
+<label>Docenas</label>
+<input id="orderQty" type="number" min="1" value="1">
+<button class="primary" id="makeOrder">Preparar pedido</button>
+<div id="orderResult"></div>
+</div>
+</section>
+</main>
+<footer>Tostones Kruji © Sistema de gestión</footer>
+
+<script>
+const KEY="tostones_kruji_v1";
+const flavors=["Natural","Ajo","Tajín","Tocineta"];
+const initial={
+clients:[],lots:[],invoices:[],expenses:[],
+config:{rate:0,price:5,delivery:true}
+};
+let db;
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY));
+ db=x&&typeof x==="object"?{...initial,...x,config:{...initial.config,...x.config}}:structuredClone(initial);
+ }catch(e){db=structuredClone(initial)}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(n){return "$"+Number(n||0).toFixed(2)}
+function dateToday(){return new Date().toISOString().slice(0,10)}
+function stock(flavor){return db.lots.filter(x=>x.flavor===flavor).reduce((s,x)=>s+x.qty,0)-db.invoices.filter(x=>x.flavor===flavor).reduce((s,x)=>s+x.qty,0)}
+function costPerDozen(flavor){
+ const lots=db.lots.filter(x=>x.flavor===flavor);
+ const qty=lots.reduce((s,x)=>s+x.qty,0);
+ return qty?lots.reduce((s,x)=>s+x.cost,0)/qty:0;
+}
+function revenue(){return db.invoices.reduce((s,x)=>s+x.total,0)}
+function cogs(){return db.invoices.reduce((s,x)=>s+x.qty*costPerDozen(x.flavor),0)}
+function expenses(){return db.expenses.reduce((s,x)=>s+x.amount,0)}
+function profit(){return revenue()-cogs()-expenses()}
+function delivery(q){return q<=6?1:5}
+function el(id){return document.getElementById(id)}
+function options(id,first){
+ el(id).innerHTML=first||"" ;
+}
+function fillSelects(){
+ ["saleFlavor","lotFlavor","orderFlavor"].forEach(id=>{
+ el(id).innerHTML=flavors.map(f=>`<option>${f}</option>`).join("");
+ });
+ el("saleClient").innerHTML='<option value="">Cliente nuevo / ocasional</option>'+db.clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+}
+function table(headers,rows){
+ if(!rows.length)return '<p class="small">Todavía no hay registros.</p>';
+ return '<div class="scroll"><table><thead><tr>'+headers.map(x=>`<th>${x}</th>`).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+}
+function render(){
+ fillSelects();
+ el("homeSales").textContent=money(revenue());
+ el("homeProfit").textContent=money(profit());
+ el("homeDozens").textContent=db.invoices.reduce((s,x)=>s+x.qty,0);
+ el("homeClients").textContent=db.clients.length;
+ el("homeStock").innerHTML=table(["Sabor","Docenas"],flavors.map(f=>`<tr><td>${f}</td><td>${stock(f)}</td></tr>`));
+ el("stockTable").innerHTML=table(["Sabor","Disponible","Costo promedio"],flavors.map(f=>`<tr><td>${f}</td><td>${stock(f)}</td><td>${money(costPerDozen(f))}</td></tr>`));
+ el("homeInvoices").innerHTML=table(["Fecha","Cliente","Total"],db.invoices.slice(-5).reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.client)}</td><td>${money(x.total)}</td></tr>`));
+ el("clientTable").innerHTML=table(["Nombre","Teléfono","Dirección"],db.clients.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.address)}</td></tr>`));
+ el("lotTable").innerHTML=table(["Fecha","Sabor","Docenas","Costo"],db.lots.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.flavor)}</td><td>${x.qty}</td><td>${money(x.cost)}</td></tr>`));
+ el("invoiceTable").innerHTML=table(["Fecha","Cliente","Sabor","Docenas","Total"],db.invoices.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.client)}</td><td>${esc(x.flavor)}</td><td>${x.qty}</td><td>${money(x.total)}</td></tr>`));
+ el("costTable").innerHTML=table(["Sabor","Costo promedio/docena"],flavors.map(f=>`<tr><td>${f}</td><td>${money(costPerDozen(f))}</td></tr>`));
+ el("expenseTable").innerHTML=table(["Fecha","Descripción","Categoría","Monto"],db.expenses.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.desc)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td></tr>`));
+ el("income").textContent=money(revenue());
+ el("productionCost").textContent=money(cogs());
+ el("otherExpenses").textContent=money(expenses());
+ el("netProfit").textContent=money(profit());
+ el("bsProfit").textContent="Ganancia estimada en bolívares: "+(db.config.rate? "Bs "+(profit()*db.config.rate).toFixed(2):"Configura la tasa BCV.");
+ el("bcvRate").value=db.config.rate;
+ el("defaultPrice").value=db.config.price;
+ el("deliveryEnabled").checked=db.config.delivery;
+ el("salePrice").value=db.config.price;
+ updateTotal();
+}
+function updateTotal(){
+ const q=Math.max(0,Number(el("saleQty").value)||0);
+ const p=Math.max(0,Number(el("salePrice").value)||0);
+ const fee=db.config.delivery&&el("deliveryOn").checked?delivery(q):0;
+ el("saleTotal").textContent=money(q*p+fee);
+}
+document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");
+ document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+ el(b.dataset.tab).classList.remove("hidden");
+ render();
+}));
+["saleQty","salePrice","deliveryOn"].forEach(id=>el(id).addEventListener("input",updateTotal));
+el("saveConfig").onclick=()=>{
+ db.config.rate=Math.max(0,Number(el("bcvRate").value)||0);
+ db.config.price=Math.max(0,Number(el("defaultPrice").value)||0);
+ db.config.delivery=el("deliveryEnabled").checked;
+ save();alert("Configuración guardada.");
+};
+el("saveClient").onclick=()=>{
+ const name=el("clientName").value.trim();
+ if(!name)return alert("Escribe el nombre del cliente.");
+ db.clients.push({id:String(Date.now()),name,phone:el("clientPhone").value.trim(),address:el("clientAddress").value.trim()});
+ ["clientName","clientPhone","clientAddress"].forEach(id=>el(id).value="");
+ save();alert("Cliente guardado.");
+};
+el("saveLot").onclick=()=>{
+ const qty=Number(el("lotQty").value),cost=Number(el("lotCost").value);
+ if(!qty||qty<1||cost<0)return alert("Revisa las cantidades.");
+ db.lots.push({flavor:el("lotFlavor").value,qty,cost,date:el("lotDate").value||dateToday()});
+ save();alert("Lote registrado.");
+};
+el("saveSale").onclick=()=>{
+ const flavor=el("saleFlavor").value;
+ const qty=Number(el("saleQty").value);
+ const price=Number(el("salePrice").value);
+ if(!Number.isInteger(qty)||qty<1||price<0)return alert("Revisa la cantidad y el precio.");
+ if(stock(flavor)<qty)return alert("No hay suficientes docenas disponibles de "+flavor+". Registra primero un lote.");
+ let client=db.clients.find(c=>c.id===el("saleClient").value);
+ let name=client?.name||el("saleNewClient").value.trim()||"Cliente ocasional";
+ let phone=client?.phone||el("salePhone").value.trim();
+ if(!client&&el("saleNewClient").value.trim()){
+ client={id:String(Date.now()),name,phone,address:""};
+ db.clients.push(client);
+ }
+ const fee=db.config.delivery&&el("deliveryOn").checked?delivery(qty):0;
+ const total=qty*price+fee;
+ db.invoices.push({id:String(Date.now()),date:dateToday(),client:name,phone,flavor,qty,price,delivery:fee,total});
+ ["saleNewClient","salePhone"].forEach(id=>el(id).value="");
+ el("saleQty").value=1;
+ el("deliveryOn").checked=false;
+ save();alert("¡Venta registrada correctamente!");
+};
+el("saveExpense").onclick=()=>{
+ const desc=el("expenseDesc").value.trim(),amount=Number(el("expenseAmount").value);
+ if(!desc||amount<=0)return alert("Escribe una descripción y un monto válido.");
+ db.expenses.push({desc,amount,category:el("expenseCategory").value,date:el("expenseDate").value||dateToday()});
+ el("expenseDesc").value="";el("expenseAmount").value="";
+ save();alert("Gasto registrado.");
+};
+el("exportData").onclick=()=>{
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="respaldo-tostones-kruji.json";
+ a.click();URL.revokeObjectURL(a.href);
+};
+el("importData").onclick=()=>{
+ const file=el("importFile").files[0];
+ if(!file)return alert("Selecciona un archivo JSON.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const d=JSON.parse(reader.result);
+ if(!d.clients||!d.lots||!d.invoices||!d.expenses||!d.config)throw Error();
+ if(!confirm("Esto reemplazará los datos actuales. ¿Continuar?"))return;
+ db=d;save();alert("Respaldo restaurado.");
+ }catch(e){alert("El archivo no es un respaldo válido de Tostones Kruji.")}
+ };
+ reader.readAsText(file);
+};
+el("makeOrder").onclick=()=>{
+ const name=el("orderName").value.trim()||"Cliente";
+ const flavor=el("orderFlavor").value;
+ const qty=Number(el("orderQty").value);
+ if(!Number.isInteger(qty)||qty<1)return alert("Indica una cantidad válida.");
+ const fee=db.config.delivery?delivery(qty):0;
+ const total=qty*db.config.price+fee;
+ const message=`¡Hola Tostones Kruji! 🍌%0AQuiero realizar un pedido:%0ACliente: ${encodeURIComponent(name)}%0ASabor: ${encodeURIComponent(flavor)}%0ACantidad: ${qty} docenas%0ATotal estimado: ${encodeURIComponent(money(total))}${fee?" (incluye delivery)":""}%0A¡Gracias!`;
+ el("orderResult").innerHTML=`<p>Total estimado: <strong>${money(total)}</strong></p><a href="https://wa.me/?text=${message}" target="_blank" rel="noopener"><button class="primary">Compartir por WhatsApp</button></a>`;
+};
+el("lotDate").value=dateToday();
+el("expenseDate").value=dateToday();
+load();render();
+</script>
+</body>
+</html>
