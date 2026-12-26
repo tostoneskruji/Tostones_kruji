@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5a623">
 <title>Tostones Kruji | Gestión</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://rnlamulirdgqjfyqqoxl.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_JX0YJ4Abl-H5Xcysz-cPyA_-_9ujEqh";
+  const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+</script>
 <style>
 :root{--gold:#f5a623;--dark:#29251f;--cream:#fff8eb;--green:#24734c;--red:#bd443b}
 *{box-sizing:border-box}
@@ -257,7 +262,7 @@ function load(){
  }catch(e){db=structuredClone(initial)}
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"&lt;",">":"&gt;",'"':""","'":"'"}[c]))}
 function money(n){return "$"+Number(n||0).toFixed(2)}
 function dateToday(){return new Date().toISOString().slice(0,10)}
 function stock(flavor){return db.lots.filter(x=>x.flavor===flavor).reduce((s,x)=>s+x.qty,0)-db.invoices.filter(x=>x.flavor===flavor).reduce((s,x)=>s+x.qty,0)}
